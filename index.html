@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sal y Brasa · Menú digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f5f6f1;--surface:#ffffff;--ink:#12262c;--muted:#5d6e72;--line:#d9dfdb;
+  --sea:#0b4f5c;--on-sea:#ffffff;--mango:#f0a202;--on-mango:#1d1500;--danger:#b3261e;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1a1e;--surface:#13272d;--ink:#eaf1ef;--muted:#9ab0b3;--line:#254149;
+  --sea:#58c4d4;--on-sea:#06242a;--mango:#f5b83a;--on-mango:#1d1500;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1a1e;--surface:#13272d;--ink:#eaf1ef;--muted:#9ab0b3;--line:#254149;
+  --sea:#58c4d4;--on-sea:#06242a;--mango:#f5b83a;--on-mango:#1d1500;--danger:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+header{background:var(--sea);color:var(--on-sea);padding:1.25rem 1rem 1rem}
+.wrap{max-width:60rem;margin:0 auto}
+.top{display:flex;gap:.75rem;align-items:flex-start;justify-content:space-between}
+h1{font:800 clamp(2rem,7vw,3.4rem)/1 var(--display);margin:0;letter-spacing:-.02em}
+.sub{margin:.4rem 0 0;opacity:.85;max-width:34rem}
+.btn{border:0;border-radius:.6rem;padding:.6rem 1rem;font-weight:600;background:var(--mango);color:var(--on-mango)}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn.danger{background:transparent;color:var(--danger);border:1.5px solid currentColor}
+.btn.sm{padding:.3rem .65rem;font-size:.875rem}
+.tools{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+#q{flex:1 1 12rem;border:0;border-radius:.6rem;padding:.65rem .9rem;background:var(--surface);color:var(--ink)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:.4rem;overflow-x:auto;padding:.6rem 1rem}
+.tab{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:2rem;padding:.35rem .9rem;font-weight:500}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:1rem 1rem 6rem}
+h2{font:700 1.6rem/1.2 var(--display);margin:1.6rem 0 .25rem}
+.dish{display:grid;grid-template-columns:2.6rem 1fr auto;gap:.2rem .9rem;align-items:center;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.dish .ico{font-size:2rem;grid-row:span 2;text-align:center}
+.dish h3{margin:0;font:600 1.05rem var(--body)}
+.dish p{margin:0;color:var(--muted);font-size:.92rem;max-width:42rem}
+.price{font-weight:700;white-space:nowrap;text-align:right}
+.dish .act{display:flex;gap:.4rem;justify-content:flex-end;align-items:center}
+.dish.off{opacity:.55}
+.tag{font-size:.78rem;font-weight:600;color:var(--danger)}
+.empty{padding:2rem 0;color:var(--muted)}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);display:none;z-index:6}
+#bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+dialog{border:0;border-radius:1rem;padding:0;width:min(34rem,94vw);max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+.box{padding:1.25rem;overflow:auto;max-height:88vh}
+.box h2{margin-top:0}
+.row{display:flex;gap:.6rem;align-items:center;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:.5rem}
+.qty button{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--line);background:var(--bg)}
+label{display:block;font-weight:600;font-size:.9rem;margin:.7rem 0 .2rem}
+.f{width:100%;padding:.55rem .7rem;border:1.5px solid var(--line);border-radius:.55rem;background:var(--bg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.total{display:flex;justify-content:space-between;font:700 1.25rem var(--display);margin:1rem 0}
+.end{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:.6rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:2rem;background:var(--mango);color:var(--on-mango);font-size:.8rem;font-weight:700}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>Sal y Brasa</h1><p class="sub">Cocina del Caribe a la leña. Elige tus platos y envía el pedido directo a la cocina.</p></div>
+    <button class="btn ghost sm" id="adminBtn">Administrar</button>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar un plato" aria-label="Buscar un plato">
+  </div>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="list"></div></main>
+
+<div id="bar"><div class="wrap"><span id="barTxt"></span><button class="btn" id="openCart">Ver pedido</button></div></div>
+
+<dialog id="cartDlg"><div class="box">
+  <h2>Tu pedido</h2><div id="cartList"></div>
+  <div class="total"><span>Total</span><span id="cartTotal"></span></div>
+  <div class="grid2"><div><label for="mesa">Mesa</label><input class="f" id="mesa" type="number" min="1" placeholder="Ej. 7"></div>
+  <div><label for="nombre">Nombre</label><input class="f" id="nombre" placeholder="Opcional"></div></div>
+  <label for="nota">Notas para la cocina</label><textarea class="f" id="nota" rows="2" placeholder="Sin cebolla, término medio…"></textarea>
+  <div class="end"><button class="btn ghost" data-close>Seguir viendo</button><button class="btn danger" id="clearCart">Vaciar</button><button class="btn" id="sendOrder">Confirmar pedido</button></div>
+</div></dialog>
+
+<dialog id="adminDlg"><div class="box" id="adminBox"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const K={menu:"sb_menu_v1",cart:"sb_cart_v1",orders:"sb_orders_v1"};
+const PIN="1234";
+const cop=new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0});
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("No se pudo guardar en este navegador")}};
+const DEFAULT=[
+ {id:1,cat:"Entradas",ico:"🥟",name:"Empanadas de carne",desc:"Tres empanadas crocantes con hogao y ají casero.",price:14000,on:true},
+ {id:2,cat:"Entradas",ico:"🧀",name:"Deditos de queso costeño",desc:"Queso de la región frito, con suero atollabuey.",price:16000,on:true},
+ {id:3,cat:"Entradas",ico:"🦐",name:"Ceviche de camarón",desc:"Camarón, limón, cilantro y chips de plátano.",price:28000,on:true},
+ {id:4,cat:"Fuertes",ico:"🐟",name:"Mojarra frita",desc:"Entera, con arroz de coco, patacón y ensalada.",price:38000,on:true},
+ {id:5,cat:"Fuertes",ico:"🥩",name:"Churrasco a la brasa",desc:"300 g de res con yuca al vapor y chimichurri.",price:46000,on:true},
+ {id:6,cat:"Fuertes",ico:"🍚",name:"Arroz con camarones",desc:"Arroz cremoso al coco con camarones y calamar.",price:42000,on:true},
+ {id:7,cat:"Postres",ico:"🥥",name:"Cocadas",desc:"Tres cocadas de coco, panela y piña.",price:11000,on:true},
+ {id:8,cat:"Postres",ico:"🍮",name:"Flan de coco",desc:"Con salsa de caramelo.",price:13000,on:true},
+ {id:9,cat:"Bebidas",ico:"🍋",name:"Limonada de coco",desc:"Fría, hecha al momento.",price:12000,on:true},
+ {id:10,cat:"Bebidas",ico:"🥭",name:"Jugo de mango",desc:"En agua o en leche.",price:10000,on:true}
+];
+let menu=load(K.menu,DEFAULT),cart=load(K.cart,{}),orders=load(K.orders,[]);
+let cat="Todo",term="",unlocked=false,tab="platos",editId=null;
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cats=()=>[...new Set(menu.map(d=>d.cat))];
+const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const total=()=>Object.entries(cart).reduce((s,[id,q])=>{const d=menu.find(x=>x.id==id);return s+(d?d.price*q:0)},0);
+
+function renderTabs(){
+  $("#tabs").innerHTML=["Todo",...cats()].map(c=>`<button class="tab" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+}
+function renderList(){
+  const items=menu.filter(d=>(unlocked||d.on)&&(cat==="Todo"||d.cat===cat)&&(d.name+d.desc).toLowerCase().includes(term));
+  if(!items.length){$("#list").innerHTML='<p class="empty">No encontramos platos con esa búsqueda.</p>';return}
+  let h="";
+  cats().forEach(c=>{
+    const g=items.filter(d=>d.cat===c);if(!g.length)return;
+    h+=`<h2>${esc(c)}</h2>`+g.map(d=>`<article class="dish ${d.on?"":"off"}">
+      <div class="ico" aria-hidden="true">${esc(d.ico)}</div>
+      <div><h3>${esc(d.name)} ${d.on?"":'<span class="tag">Agotado</span>'}</h3></div>
+      <div class="price">${cop.format(d.price)}</div>
+      <p>${esc(d.desc)}</p>
+      <div class="act">${cart[d.id]?`<span class="pill">${cart[d.id]}</span>`:""}<button class="btn sm" data-add="${d.id}" ${d.on?"":"disabled"}>Agregar</button></div>
+    </article>`).join("");
+  });
+  $("#list").innerHTML=h;
+}
+function renderBar(){
+  const n=count();$("#bar").style.display=n?"block":"none";
+  $("#barTxt").textContent=`${n} ${n===1?"plato":"platos"} · ${cop.format(total())}`;
+}
+function renderCart(){
+  const rows=Object.entries(cart).map(([id,q])=>{const d=menu.find(x=>x.id==id);if(!d)return"";
+    return `<div class="row"><div><strong>${esc(d.name)}</strong><br><small>${cop.format(d.price)}</small></div>
+    <div class="qty"><button data-dec="${id}" aria-label="Quitar uno">−</button><span>${q}</span><button data-add="${id}" aria-label="Agregar uno">+</button></div></div>`}).join("");
+  $("#cartList").innerHTML=rows||'<p class="empty">Aún no has agregado platos.</p>';
+  $("#cartTotal").textContent=cop.format(total());
+}
+function refresh(){save(K.cart,cart);renderList();renderBar();if($("#cartDlg").open)renderCart()}
+function renderAll(){renderTabs();renderList();renderBar()}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.cat){cat=t.dataset.cat;renderAll()}
+  if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;refresh()}
+  if(t.dataset.dec){const id=t.dataset.dec;cart[id]--;if(cart[id]<=0)delete cart[id];refresh()}
+  if(t.hasAttribute("data-close"))t.closest("dialog").close();
+});
+$("#q").addEventListener("input",e=>{term=e.target.value.toLowerCase().trim();renderList()});
+$("#openCart").onclick=()=>{renderCart();$("#cartDlg").showModal()};
+$("#clearCart").onclick=()=>{cart={};refresh();renderCart()};
+$("#sendOrder").onclick=()=>{
+  if(!count()){toast("Agrega al menos un plato");return}
+  const mesa=$("#mesa").value;if(!mesa){toast("Indica el número de mesa");$("#mesa").focus();return}
+  const items=Object.entries(cart).map(([id,q])=>{const d=menu.find(x=>x.id==id);return{name:d.name,qty:q,price:d.price}});
+  orders.unshift({id:Date.now(),date:new Date().toISOString(),mesa,nombre:$("#nombre").value.trim(),nota:$("#nota").value.trim(),items,total:total(),done:false});
+  save(K.orders,orders);cart={};refresh();$("#nota").value="";$("#cartDlg").close();toast("Pedido enviado a la cocina. ¡Gracias!");
+};
+
+/* ---------- Administración ---------- */
+$("#adminBtn").onclick=()=>{renderAdmin();$("#adminDlg").showModal()};
+function renderAdmin(){
+  const b=$("#adminBox");
+  if(!unlocked){
+    b.innerHTML=`<h2>Administrar</h2><label for="pin">PIN del restaurante</label><input class="f" id="pin" type="password" inputmode="numeric" placeholder="PIN">
+    <div class="end"><button class="btn ghost" data-close>Cerrar</button><button class="btn" id="pinOk">Entrar</button></div><p><small>PIN de ejemplo: 1234</small></p>`;
+    const go=()=>{if($("#pin").value===PIN){unlocked=true;renderAdmin();renderList()}else toast("PIN incorrecto")};
+    $("#pinOk").onclick=go;$("#pin").onkeydown=e=>{if(e.key==="Enter")go()};return;
+  }
+  const head=`<h2>Administrar</h2><div class="tools" style="margin:0 0 .5rem"><button class="tab" aria-pressed="${tab==="platos"}" id="tP">Platos</button><button class="tab" aria-pressed="${tab==="pedidos"}" id="tO">Pedidos (${orders.filter(o=>!o.done).length})</button></div>`;
+  const foot=`<div class="end"><button class="btn ghost" id="lock">Bloquear</button><button class="btn" data-close>Cerrar</button></div>`;
+  if(tab==="pedidos"){
+    b.innerHTML=head+(orders.length?orders.map(o=>`<div class="row" style="align-items:flex-start"><div>
+      <strong>Mesa ${esc(o.mesa)}</strong> ${o.nombre?"· "+esc(o.nombre):""} ${o.done?"":'<span class="pill">Nuevo</span>'}<br>
+      <small>${new Date(o.date).toLocaleString("es-CO")}</small>
+      <div>${o.items.map(i=>`${i.qty}× ${esc(i.name)}`).join("<br>")}</div>
+      ${o.nota?`<small>Nota: ${esc(o.nota)}</small><br>`:""}<strong>${cop.format(o.total)}</strong></div>
+      <div style="display:grid;gap:.3rem"><button class="btn sm" data-done="${o.id}">${o.done?"Reabrir":"Listo"}</button><button class="btn danger sm" data-delo="${o.id}">Borrar</button></div></div>`).join(""):'<p class="empty">Todavía no hay pedidos.</p>')+foot;
+  }else{
+    const d=menu.find(x=>x.id===editId)||{cat:"",ico:"🍽️",name:"",desc:"",price:""};
+    b.innerHTML=head+`<div class="grid2"><div><label for="fN">Nombre</label><input class="f" id="fN" value="${esc(d.name)}"></div>
+    <div><label for="fP">Precio (COP)</label><input class="f" id="fP" type="number" min="0" step="500" value="${d.price}"></div>
+    <div><label for="fC">Categoría</label><input class="f" id="fC" list="cl" value="${esc(d.cat)}"><datalist id="cl">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+    <div><label for="fI">Emoji</label><input class="f" id="fI" value="${esc(d.ico)}" maxlength="4"></div></div>
+    <label for="fD">Descripción</label><textarea class="f" id="fD" rows="2">${esc(d.desc)}</textarea>
+    <div class="end"><button class="btn" id="saveDish">${editId?"Guardar cambios":"Agregar plato"}</button>${editId?'<button class="btn ghost" id="cancelEdit">Cancelar</button>':""}</div>
+    <h2 style="font-size:1.2rem">Platos actuales</h2>`+menu.map(x=>`<div class="row"><div>${esc(x.ico)} <strong>${esc(x.name)}</strong><br><small>${esc(x.cat)} · ${cop.format(x.price)}</small></div>
+      <div style="display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost sm" data-tog="${x.id}">${x.on?"Marcar agotado":"Disponible"}</button><button class="btn ghost sm" data-ed="${x.id}">Editar</button><button class="btn danger sm" data-del="${x.id}">Borrar</button></div></div>`).join("")
+    +`<div class="end"><button class="btn danger sm" id="reset">Restaurar menú original</button></div>`+foot;
+  }
+  const on=(s,f)=>{const el=$(s);if(el)el.onclick=f};
+  on("#tP",()=>{tab="platos";renderAdmin()});on("#tO",()=>{tab="pedidos";renderAdmin()});
+  on("#lock",()=>{unlocked=false;renderAdmin();renderList()});
+  on("#cancelEdit",()=>{editId=null;renderAdmin()});
+  on("#saveDish",()=>{
+    const name=$("#fN").value.trim(),price=parseInt($("#fP").value,10),c=$("#fC").value.trim();
+    if(!name||!c||isNaN(price)){toast("Completa nombre, categoría y precio");return}
+    const data={cat:c,ico:$("#fI").value||"🍽️",name,desc:$("#fD").value.trim(),price};
+    if(editId){Object.assign(menu.find(x=>x.id===editId),data)}else menu.push({id:Date.now(),on:true,...data});
+    editId=null;save(K.menu,menu);renderAll();renderAdmin();toast("Menú actualizado");
+  });
+  on("#reset",()=>{if(confirm("¿Restaurar el menú original? Se perderán tus cambios.")){menu=JSON.parse(JSON.stringify(DEFAULT));cart={};save(K.menu,menu);refresh();renderAll();renderAdmin()}});
+  b.querySelectorAll("[data-tog]").forEach(x=>x.onclick=()=>{const d=menu.find(m=>m.id==x.dataset.tog);d.on=!d.on;save(K.menu,menu);renderAll();renderAdmin()});
+  b.querySelectorAll("[data-ed]").forEach(x=>x.onclick=()=>{editId=+x.dataset.ed;renderAdmin();b.scrollTo(0,0)});
+  b.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{if(confirm("¿Borrar este plato?")){menu=menu.filter(m=>m.id!=x.dataset.del);delete cart[x.dataset.del];save(K.menu,menu);refresh();renderAll();renderAdmin()}});
+  b.querySelectorAll("[data-done]").forEach(x=>x.onclick=()=>{const o=orders.find(m=>m.id==x.dataset.done);o.done=!o.done;save(K.orders,orders);renderAdmin()});
+  b.querySelectorAll("[data-delo]").forEach(x=>x.onclick=()=>{orders=orders.filter(m=>m.id!=x.dataset.delo);save(K.orders,orders);renderAdmin()});
+}
+renderAll();
+</script>
+</body>
+</html>
